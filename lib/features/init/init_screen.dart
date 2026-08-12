@@ -30,7 +30,7 @@ class InitScreen extends StatelessWidget {
               ),
               Spacer(),
               InkWell(
-                onTap: () => Navigator.of(context).pushReplacementNamed(AppRoutes.search.route),
+                onTap: () => Navigator.of(context).pushNamed(AppRoutes.search.route),
                 child: Container(
                   padding: .symmetric(horizontal: 16, vertical: 6),
                   decoration: BoxDecoration(color: AppColors.lightNavyColor, borderRadius: .circular(12)),

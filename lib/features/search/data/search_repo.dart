@@ -10,8 +10,8 @@ class SearchRepo {
 
   Future<ApiResult<List<WeatherModel>>> searchForWeather(String search) async {
     try {
-      final Response response = await _dio.get("${EndPoints.search}?q=$search");
-      List<WeatherModel> weathers = response.data.map((e) => WeatherModel.fromJson(e)).toList();
+      final Response response = await _dio.get("${EndPoints.weatherSearch}?q=$search");
+      List<WeatherModel> weathers = response.data.map<WeatherModel>((e) => WeatherModel.fromJson(e)).toList();
       return ApiResultSuccess(weathers);
     } catch (exception) {
       return ApiResultFailure(exception.toString());

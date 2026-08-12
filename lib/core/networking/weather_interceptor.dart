@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:weather_app/core/utils/constants/api_constants.dart';
 
-class DioInterceptor extends Interceptor {
+class WeatherInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     debugPrint("✅ Response: STATUS(${response.statusCode}) | URL(${response.requestOptions.path}) | DATA(${response.data})");
@@ -17,7 +17,7 @@ class DioInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.headers["Authorization"] = ApiConstants.key;
+    options.queryParameters["key"] = ApiConstants.weatherKey;
     debugPrint("🚀 REQUEST: METHODE(${options.method}) | URL(${options.path}) | DATA(${options.data}) | HEADERS(${options.headers}) | QUERY(${options.queryParameters})");
     handler.next(options);
   }
