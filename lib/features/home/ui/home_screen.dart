@@ -5,6 +5,7 @@ import 'package:weather_app/app/theming/app_colors.dart';
 import 'package:weather_app/core/utils/extensions/context_extensions.dart';
 import 'package:weather_app/core/utils/extensions/num_extensions.dart';
 import 'package:weather_app/core/utils/extensions/widget_extensions.dart';
+import 'package:weather_app/features/home/data/models/forecast_model.dart';
 import 'package:weather_app/features/home/logic/home_cubit.dart';
 import 'package:weather_app/features/search/data/models/weather_model.dart';
 
@@ -68,6 +69,7 @@ class HomeScreen extends StatelessWidget {
                     if (state is HomeLoading) {
                       return CircularProgressIndicator().center;
                     } else if (state is HomeSuccess) {
+                      ForecastModel forecasts = state.forecasts.first;
                       return Container(
                         width: .infinity,
                         margin: .all(16),
@@ -85,9 +87,9 @@ class HomeScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: .spaceBetween,
                               children: [
-                                Text("Status", style: TextStyle(color: AppColors.whiteColor, fontSize: 20)),
+                                Text(forecasts.conditionText, style: TextStyle(color: AppColors.whiteColor, fontSize: 20)),
                                 Text(
-                                  "Degree",
+                                  "${forecasts.avgTempC.toString()}° C",
                                   style: TextStyle(color: AppColors.whiteColor, fontSize: 20, fontWeight: .bold),
                                 ),
                               ],
@@ -99,12 +101,12 @@ class HomeScreen extends StatelessWidget {
                                 Container(
                                   padding: .all(12),
                                   decoration: BoxDecoration(color: AppColors.redColor, borderRadius: .circular(16)),
-                                  child: Text("Max: Degree", style: TextStyle(color: AppColors.whiteColor)),
+                                  child: Text("Max: ${forecasts.maxTempC}° C", style: TextStyle(color: AppColors.whiteColor)),
                                 ),
                                 Container(
                                   padding: .all(12),
                                   decoration: BoxDecoration(color: AppColors.blueColor, borderRadius: .circular(16)),
-                                  child: Text("Min: Degree", style: TextStyle(color: AppColors.whiteColor)),
+                                  child: Text("Min: ${forecasts.minTempC}° C", style: TextStyle(color: AppColors.whiteColor)),
                                 ),
                               ],
                             ),
@@ -131,21 +133,33 @@ class HomeScreen extends StatelessWidget {
                         style: TextStyle(color: AppColors.whiteColor, fontWeight: .bold, fontSize: 24),
                       ),
                       24.vGap,
-                      ListView.separated(
-                        itemCount: 2,
-                        padding: .all(0),
-                        itemBuilder: (_, int index) {
-                          return Row(
-                            mainAxisAlignment: .spaceBetween,
-                            children: [
-                              Text("Date", style: TextStyle(color: AppColors.whiteColor, fontSize: 18)),
-                              Text("Type", style: TextStyle(color: AppColors.whiteColor, fontSize: 18)),
-                              Text("Degree", style: TextStyle(color: AppColors.whiteColor, fontSize: 18)),
-                            ],
-                          );
-                        },
-                        separatorBuilder: (_, _) {
-                          return Divider(color: AppColors.whiteColor);
+                      BlocBuilder<HomeCubit, HomeState>(
+                        builder: (context, state) {
+                          if (state is HomeLoading) {
+                            return CircularProgressIndicator().center;
+                          } else if (state is HomeSuccess) {
+                            List<ForecastModel> forecasts = state.forecasts;
+                            return ListView.separated(
+                              itemCount: 2,
+                              padding: .all(0),
+                              itemBuilder: (_, int index) {
+                                ForecastModel forecast = forecasts[index];
+                                return Row(
+                                  mainAxisAlignment: .spaceBetween,
+                                  children: [
+                                    Text(forecast.date, style: TextStyle(color: AppColors.whiteColor, fontSize: 18)),
+                                    Text(forecast.conditionText, style: TextStyle(color: AppColors.whiteColor, fontSize: 18)),
+                                    Text("${forecast.avgTempC}° C", style: TextStyle(color: AppColors.whiteColor, fontSize: 18)),
+                                  ],
+                                );
+                              },
+                              separatorBuilder: (_, _) {
+                                return Divider(color: AppColors.whiteColor);
+                              },
+                            );
+                          } else {
+                            return Text((state as HomeFailure).message).center;
+                          }
                         },
                       ).expanded,
                     ],

@@ -23,7 +23,7 @@ class HomeRepo {
       DateTime now = DateTime.now();
       String dt = "${now.year}-${now.month}-${now.day}";
       final Response response = await _weatherDio.get("${EndPoints.weatherForecast}?q=$city&days=3&dt=$dt");
-      List<ForecastModel> forecasts = [ForecastModel.fromJson(response.data, 0), ForecastModel.fromJson(response.data, 1), ForecastModel.fromJson(response.data, 2)];
+      List<ForecastModel> forecasts = [ForecastModel.fromJson(response.data, 0), ForecastModel.fromJson(response.data, 0), ForecastModel.fromJson(response.data, 0)];
       return ApiResultSuccess(forecasts);
     } catch (exception) {
       return ApiResultFailure(exception.toString());
